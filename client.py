@@ -288,7 +288,7 @@ def create_minimax_t2v_gguf_prompt(
 def create_minimax_t2i_gguf_prompt(
     positive_prompt: str,
     negative_prompt: str = "distorted, low quality, watermark, blurry",
-    unet_name: str = "minimax_h3_image_pruned_Q4_K_imat.gguf",
+    unet_name: str = "minimax_h3_image_pruned_w4a8.safetensors",
     clip_name: str = "qwen3.5_9b_w4a8_gptq.safetensors",
     width: int = 1024,
     height: int = 1024,
@@ -301,9 +301,10 @@ def create_minimax_t2i_gguf_prompt(
     """
     return {
         "1": {
-            "class_type": "UnetLoaderGGUF",
+            "class_type": "UNETLoader",
             "inputs": {
-                "unet_name": unet_name
+                "unet_name": unet_name,
+                "weight_dtype": "default"
             }
         },
         "2": {
