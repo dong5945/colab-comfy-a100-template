@@ -4,8 +4,22 @@ Google Colab 上で **A100 GPU (40GB VRAM)** を利用し、**ComfyUI 最新版*
 
 Google One AI Premium / Google AI Pro 等のプランで付与される月間 200 Compute Units (CU) のリソース枠を活用し、誰でもコスト効率良く高品質な動画生成を試すことができます。
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/kjranyone/colab-comfy-a100-template/blob/main/colab_comfy_minimax_h3_a100.ipynb)
+[![Open In Colab (A100)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dong5945/colab-comfy-a100-template/blob/main/colab_comfy_minimax_h3_a100.ipynb)
+[![Open In Colab (T4 16GB)](https://img.shields.io/badge/Colab-T4%2016GB%20Edition-orange?logo=googlecolab)](https://colab.research.google.com/github/dong5945/colab-comfy-a100-template/blob/main/colab_comfy_minimax_h3_t4.ipynb)
 [![Zenn Article](https://img.shields.io/badge/Zenn-%E8%A7%A3%E8%AA%AC%E8%A8%98%E4%BA%8B%E3%81%AF%E3%81%93%E3%81%A1%E3%82%89-blue?logo=zenn)](https://zenn.dev/grand2/articles/ddba80ba400f6f)
+
+---
+
+## 🆕 T4 (16GB VRAM / 免费版 Colab) 适配版说明
+
+新增 [`colab_comfy_minimax_h3_t4.ipynb`](colab_comfy_minimax_h3_t4.ipynb)，专为 **NVIDIA T4 (16GB VRAM)** 适配：
+- **GGUF 量化小模型**（来自 `unsloth/MiniMax-H3-GGUF`）：
+  - Diffusion Model: `minimax_h3_fl2va_pruned-Q4_K.gguf`（11.42 GB，可选 `Q3_K` 8.76 GB / `Q2_K` 6.72 GB）
+  - Text Encoder: `qwen3vl_32b_minimax_h3-Q2_K_M.gguf`（13.10 GB）
+  - Video VAE: `minimax_h3_video_vae_int8_convrot.safetensors`（2.81 GB）
+  - Turbo LoRA: `minimax_h3_fl2v_turbo_4step_v1.3_768p_comfyui_bf16.safetensors`（4 步/8 步快速采样）
+- **低显存与架构兼容**：自动安装 `ComfyUI-GGUF`，启动参数改为 `--lowvram --force-fp16`（避开 T4 Turing 架构不支持原生 BF16/FP4 的问题）。
+- **API 脚本**：[`client.py`](client.py) 新增 `create_minimax_t2v_gguf_prompt()` 用于直接调用 GGUF 工作流。
 
 > 📖 **詳細な解説・検証記事 (Zenn)**:  
 > [Google AI Pro(2,900円)に課金するとA100 40GBがColab経由で毎月37時間分使える話](https://zenn.dev/grand2/articles/ddba80ba400f6f)

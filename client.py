@@ -172,3 +172,114 @@ def create_minimax_t2v_prompt(
             }
         }
     }
+
+
+def create_minimax_t2v_gguf_prompt(
+    positive_prompt: str,
+    negative_prompt: str = "distorted, low quality, watermark, glitch",
+    unet_name: str = "minimax_h3_fl2va_pruned-Q4_K.gguf",
+    clip_name: str = "qwen3vl_32b_minimax_h3-Q2_K_M.gguf",
+    lora_name: Optional[str] = "minimax_h3_fl2v_turbo_4step_v1.3_768p_comfyui_bf16.safetensors",
+    width: int = 768,
+    height: int = 432,
+    frames: int = 49,
+    steps: int = 4,
+    cfg: float = 1.0,
+    seed: int = 42
+) -> Dict[str, Any]:
+    """
+    Constructs a T4-friendly (16GB VRAM) API-compatible prompt using ComfyUI-GGUF loaders.
+    """
+    prompt: Dict[str, Any] = {
+        "1": {
+            "class_type": "UnetLoaderGGUF",
+            "inputs": {
+                "unet_name": unet_name
+            }
+        },
+        "2": {
+            "class_type": "CLIPLoaderGGUF",
+            "inputs": {
+                "clip_name": clip_name,
+                "type": "minimax"
+            }
+        },
+        "3": {
+            "class_type": "VAELoader",
+            "inputs": {
+                "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+            }
+        },
+        "4": {
+            "class_type": "VAELoader",
+            "inputs": {
+                "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+            }
+        },
+        "5": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+                "text": positive_prompt,
+                "clip": ["2", 0]
+            }
+        },
+        "6": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+                "text": negative_prompt,
+                "clip": ["2", 0]
+            }
+        },
+        "7": {
+            "class_type": "EmptyLatentVideo",
+            "inputs": {
+                "width": width,
+                "height": height,
+                "length": frames,
+                "batch_size": 1
+            }
+        },
+    }
+
+    model_ref = ["1", 0]
+    if lora_name:
+        prompt["11"] = {
+            "class_type": "LoraLoaderModelOnly",
+            "inputs": {
+                "model": ["1", 0],
+                "lora_name": lora_name,
+                "strength_model": 1.0
+            }
+        }
+        model_ref = ["11", 0]
+
+    prompt["8"] = {
+        "class_type": "KSampler",
+        "inputs": {
+            "model": model_ref,
+            "positive": ["5", 0],
+            "negative": ["6", 0],
+            "latent_image": ["7", 0],
+            "seed": seed,
+            "steps": steps,
+            "cfg": cfg,
+            "sampler_name": "euler",
+            "scheduler": "normal",
+            "denoise": 1.0
+        }
+    }
+    prompt["9"] = {
+        "class_type": "VAEDecode",
+        "inputs": {
+            "samples": ["8", 0],
+            "vae": ["3", 0]
+        }
+    }
+    prompt["10"] = {
+        "class_type": "SaveVideo",
+        "inputs": {
+            "images": ["9", 0],
+            "filename_prefix": "minimax_t4_output"
+        }
+    }
+    return prompt
