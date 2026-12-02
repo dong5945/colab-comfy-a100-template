@@ -13,13 +13,11 @@ Google One AI Premium / Google AI Pro 等のプランで付与される月間 20
 ## 🆕 T4 (16GB VRAM / 免费版 Colab) 适配版说明
 
 新增 [`colab_comfy_minimax_h3_t4.ipynb`](colab_comfy_minimax_h3_t4.ipynb)，专为 **NVIDIA T4 (16GB VRAM)** 适配：
-- **GGUF 量化小模型**（来自 `unsloth/MiniMax-H3-GGUF`）：
-  - Diffusion Model: `minimax_h3_fl2va_pruned-Q4_K.gguf`（11.42 GB，可选 `Q3_K` 8.76 GB / `Q2_K` 6.72 GB）
-  - Text Encoder: `qwen3vl_32b_minimax_h3-Q2_K_M.gguf`（13.10 GB）
-  - Video VAE: `minimax_h3_video_vae_int8_convrot.safetensors`（2.81 GB）
-  - Turbo LoRA: `minimax_h3_fl2v_turbo_4step_v1.3_768p_comfyui_bf16.safetensors`（4 步/8 步快速采样）
+- **GGUF 量化小模型**：
+  - **视频生成**（`unsloth/MiniMax-H3-GGUF`）：`minimax_h3_fl2va_pruned-Q4_K.gguf`（11.42 GB，可选 `Q3_K` / `Q2_K`）、`qwen3vl_32b_minimax_h3-Q2_K_M.gguf`（13.10 GB）、`minimax_h3_video_vae_int8_convrot.safetensors`（2.81 GB）及 Turbo LoRA（4-step / 8-step）
+  - **文生图**（`LSDJesus/MiniMax-H3-Image-GGUF` & `Comfy-Org/MiniMax-H3-Image`）：`minimax_h3_image_pruned_Q4_K_imat.gguf`（12.55 GB，可选 `Q3_K_imat` / `Q2_K_mix_imat`）、轻量 `qwen3.5_9b_w4a8_gptq.safetensors`（7.34 GB）、`minimax_h3_image_vae_fp16.safetensors`（1.17 GB）
 - **低显存与架构兼容**：自动安装 `ComfyUI-GGUF`，启动参数改为 `--lowvram --force-fp16`（避开 T4 Turing 架构不支持原生 BF16/FP4 的问题）。
-- **API 脚本**：[`client.py`](client.py) 新增 `create_minimax_t2v_gguf_prompt()` 用于直接调用 GGUF 工作流。
+- **API 脚本**：[`client.py`](client.py) 新增 `create_minimax_t2v_gguf_prompt()`（视频）与 `create_minimax_t2i_gguf_prompt()`（文生图）。
 
 > 📖 **詳細な解説・検証記事 (Zenn)**:  
 > [Google AI Pro(2,900円)に課金するとA100 40GBがColab経由で毎月37時間分使える話](https://zenn.dev/grand2/articles/ddba80ba400f6f)

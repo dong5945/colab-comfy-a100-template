@@ -283,3 +283,91 @@ def create_minimax_t2v_gguf_prompt(
         }
     }
     return prompt
+
+
+def create_minimax_t2i_gguf_prompt(
+    positive_prompt: str,
+    negative_prompt: str = "distorted, low quality, watermark, blurry",
+    unet_name: str = "minimax_h3_image_pruned_Q4_K_imat.gguf",
+    clip_name: str = "qwen3.5_9b_w4a8_gptq.safetensors",
+    width: int = 1024,
+    height: int = 1024,
+    steps: int = 20,
+    cfg: float = 4.0,
+    seed: int = 42
+) -> Dict[str, Any]:
+    """
+    Constructs a T4-friendly API-compatible prompt for MiniMax-H3-Image (Text-to-Image).
+    """
+    return {
+        "1": {
+            "class_type": "UnetLoaderGGUF",
+            "inputs": {
+                "unet_name": unet_name
+            }
+        },
+        "2": {
+            "class_type": "CLIPLoader",
+            "inputs": {
+                "clip_name": clip_name,
+                "type": "minimax"
+            }
+        },
+        "3": {
+            "class_type": "VAELoader",
+            "inputs": {
+                "vae_name": "minimax_h3_image_vae_fp16.safetensors"
+            }
+        },
+        "4": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+                "text": positive_prompt,
+                "clip": ["2", 0]
+            }
+        },
+        "5": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+                "text": negative_prompt,
+                "clip": ["2", 0]
+            }
+        },
+        "6": {
+            "class_type": "EmptyLatentImage",
+            "inputs": {
+                "width": width,
+                "height": height,
+                "batch_size": 1
+            }
+        },
+        "7": {
+            "class_type": "KSampler",
+            "inputs": {
+                "model": ["1", 0],
+                "positive": ["4", 0],
+                "negative": ["5", 0],
+                "latent_image": ["6", 0],
+                "seed": seed,
+                "steps": steps,
+                "cfg": cfg,
+                "sampler_name": "euler",
+                "scheduler": "normal",
+                "denoise": 1.0
+            }
+        },
+        "8": {
+            "class_type": "VAEDecode",
+            "inputs": {
+                "samples": ["7", 0],
+                "vae": ["3", 0]
+            }
+        },
+        "9": {
+            "class_type": "SaveImage",
+            "inputs": {
+                "images": ["8", 0],
+                "filename_prefix": "minimax_t4_image"
+            }
+        }
+    }
